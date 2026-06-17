@@ -1,0 +1,345 @@
+---
+// StatsPanel.astro - User Statistics Dashboard and Diary Logs
+---
+<div id="stats-panel-container" class="hidden max-w-7xl mx-auto px-4 md:px-8 py-8 animate-fadeIn">
+  <!-- ================= DASHBOARD VIEW ================= -->
+  <div id="stats-dashboard-view" class="space-y-8">
+    <div class="flex items-baseline justify-between border-b border-hairline/10 pb-4">
+      <h2 class="text-display-lg font-display font-semibold text-white tracking-tight">YOUR STATS</h2>
+      <p class="text-caption text-ink-muted-48">Calculated from your browser's local logs</p>
+    </div>
+
+    <!-- Metrics Row -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+      <!-- Total Logs Card -->
+      <div class="bg-surface-tile-2 border border-hairline/10 rounded-lg p-6 flex flex-col justify-between h-32 select-none hover:border-primary/30 transition-colors">
+        <span class="text-caption-strong text-ink-muted-48 uppercase tracking-wider">Total Listened</span>
+        <span id="metric-total-listened" class="text-display-lg font-display font-bold text-white leading-none">0</span>
+      </div>
+
+      <!-- Unique Stories Card -->
+      <div class="bg-surface-tile-2 border border-hairline/10 rounded-lg p-6 flex flex-col justify-between h-32 select-none hover:border-primary/30 transition-colors">
+        <span class="text-caption-strong text-ink-muted-48 uppercase tracking-wider">Unique Stories</span>
+        <span id="metric-unique-stories" class="text-display-lg font-display font-bold text-white leading-none">0</span>
+      </div>
+
+      <!-- Average Rating Card -->
+      <div class="bg-surface-tile-2 border border-hairline/10 rounded-lg p-6 flex flex-col justify-between h-32 select-none hover:border-primary/30 transition-colors">
+        <span class="text-caption-strong text-ink-muted-48 uppercase tracking-wider">Average Rating</span>
+        <span id="metric-average-rating" class="text-display-lg font-display font-bold text-primary-on-dark leading-none">0.0</span>
+      </div>
+
+      <!-- Total Likes Card -->
+      <div class="bg-surface-tile-2 border border-hairline/10 rounded-lg p-6 flex flex-col justify-between h-32 select-none hover:border-primary/30 transition-colors">
+        <span class="text-caption-strong text-ink-muted-48 uppercase tracking-wider">Liked Stories</span>
+        <span id="metric-liked-stories" class="text-display-lg font-display font-bold text-rose-500 leading-none">0</span>
+      </div>
+    </div>
+
+    <!-- Rating Histogram & Recents Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Rating Distribution Histogram (Col 5) -->
+      <div class="lg:col-span-5 bg-surface-tile-2 border border-hairline/10 rounded-lg p-6 flex flex-col justify-between">
+        <div>
+          <h3 class="text-caption-strong text-white uppercase tracking-wider mb-2">Rating Distribution</h3>
+          <p class="text-[11px] text-ink-muted-48 mb-6">Your ratings spread from 1 to 5 stars</p>
+        </div>
+
+        <!-- Histogram Chart Bars (Vertical columns like Letterboxd) -->
+        <div class="flex items-end justify-between h-48 px-4 border-b border-hairline/10 pb-2 relative">
+          <!-- Baseline line -->
+          <div class="absolute bottom-2 left-0 right-0 h-px bg-hairline/10"></div>
+          
+          <!-- Bar 1 Star -->
+          <div class="flex flex-col items-center flex-grow group">
+            <span id="hist-count-1" class="text-[10px] text-primary-on-dark opacity-0 group-hover:opacity-100 transition-opacity mb-1 font-semibold">0</span>
+            <div class="w-8 bg-surface-tile-3 rounded-t border-t border-hairline/5 group-hover:bg-primary transition-all duration-300 relative z-10" id="hist-bar-1" style="height: 0%"></div>
+          </div>
+          <!-- Bar 2 Stars -->
+          <div class="flex flex-col items-center flex-grow group">
+            <span id="hist-count-2" class="text-[10px] text-primary-on-dark opacity-0 group-hover:opacity-100 transition-opacity mb-1 font-semibold">0</span>
+            <div class="w-8 bg-surface-tile-3 rounded-t border-t border-hairline/5 group-hover:bg-primary transition-all duration-300 relative z-10" id="hist-bar-2" style="height: 0%"></div>
+          </div>
+          <!-- Bar 3 Stars -->
+          <div class="flex flex-col items-center flex-grow group">
+            <span id="hist-count-3" class="text-[10px] text-primary-on-dark opacity-0 group-hover:opacity-100 transition-opacity mb-1 font-semibold">0</span>
+            <div class="w-8 bg-surface-tile-3 rounded-t border-t border-hairline/5 group-hover:bg-primary transition-all duration-300 relative z-10" id="hist-bar-3" style="height: 0%"></div>
+          </div>
+          <!-- Bar 4 Stars -->
+          <div class="flex flex-col items-center flex-grow group">
+            <span id="hist-count-4" class="text-[10px] text-primary-on-dark opacity-0 group-hover:opacity-100 transition-opacity mb-1 font-semibold">0</span>
+            <div class="w-8 bg-surface-tile-3 rounded-t border-t border-hairline/5 group-hover:bg-primary transition-all duration-300 relative z-10" id="hist-bar-4" style="height: 0%"></div>
+          </div>
+          <!-- Bar 5 Stars -->
+          <div class="flex flex-col items-center flex-grow group">
+            <span id="hist-count-5" class="text-[10px] text-primary-on-dark opacity-0 group-hover:opacity-100 transition-opacity mb-1 font-semibold">0</span>
+            <div class="w-8 bg-surface-tile-3 rounded-t border-t border-hairline/5 group-hover:bg-primary transition-all duration-300 relative z-10" id="hist-bar-5" style="height: 0%"></div>
+          </div>
+        </div>
+        
+        <!-- X Axis Labels -->
+        <div class="flex justify-between px-4 pt-3 text-[11px] font-bold text-ink-muted-48 uppercase tracking-widest text-center">
+          <span class="flex-grow w-8">★1</span>
+          <span class="flex-grow w-8">★2</span>
+          <span class="flex-grow w-8">★3</span>
+          <span class="flex-grow w-8">★4</span>
+          <span class="flex-grow w-8">★5</span>
+        </div>
+      </div>
+
+      <!-- Highlights / Recent Reviews (Col 7) -->
+      <div class="lg:col-span-7 bg-surface-tile-2 border border-hairline/10 rounded-lg p-6 flex flex-col justify-between">
+        <div>
+          <h3 class="text-caption-strong text-white uppercase tracking-wider mb-2">Recent Thoughts</h3>
+          <p class="text-[11px] text-ink-muted-48 mb-6">Snippet of reviews you've penned recently</p>
+        </div>
+
+        <div id="stats-recent-thoughts-list" class="space-y-4 max-h-[14rem] overflow-y-auto pr-1">
+          <!-- Populated by JS -->
+          <p class="text-caption text-ink-muted-48 italic">Write a review inside any story modal to see it appear here!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DIARY VIEW ================= -->
+  <div id="stats-diary-view" class="space-y-8 hidden">
+    <div class="flex items-baseline justify-between border-b border-hairline/10 pb-4">
+      <h2 class="text-display-lg font-display font-semibold text-white tracking-tight">YOUR DIARY</h2>
+      <p id="diary-count-indicator" class="text-caption text-ink-muted-48">0 Entries</p>
+    </div>
+
+    <!-- Diary Logs Table-like list -->
+    <div class="bg-surface-tile-2 border border-hairline/10 rounded-lg overflow-hidden">
+      <!-- Table Header -->
+      <div class="grid grid-cols-12 gap-4 bg-surface-tile-3/70 px-6 py-3.5 border-b border-hairline/10 text-[11px] font-bold text-white uppercase tracking-widest">
+        <div class="col-span-3 md:col-span-2">Date</div>
+        <div class="col-span-6 md:col-span-4">Story Name</div>
+        <div class="col-span-3 md:col-span-2 text-center md:text-left">Rating</div>
+        <div class="hidden md:block md:col-span-1 text-center">Like</div>
+        <div class="hidden md:block md:col-span-3">Review Notes</div>
+      </div>
+
+      <!-- Table Rows Container -->
+      <div id="diary-rows-container" class="divide-y divide-hairline/5">
+        <!-- Populated by JS -->
+        <div class="px-6 py-12 text-center text-caption text-ink-muted-48 italic">
+          Your diary is empty. Listen to stories, rate them, and log them to see entries!
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { stories } from '../data/stories';
+
+  // Toggle visible sub-view based on tab-change event
+  window.addEventListener('tab-change', ((e: CustomEvent) => {
+    const activeTab = e.detail.tab;
+    const container = document.getElementById('stats-panel-container')!;
+    const dashboard = document.getElementById('stats-dashboard-view')!;
+    const diary = document.getElementById('stats-diary-view')!;
+
+    if (activeTab === 'stats') {
+      container.classList.remove('hidden');
+      dashboard.classList.remove('hidden');
+      diary.classList.add('hidden');
+      updateStatsPanel();
+    } else if (activeTab === 'diary') {
+      container.classList.remove('hidden');
+      dashboard.classList.add('hidden');
+      diary.classList.remove('hidden');
+      updateDiaryPanel();
+    } else {
+      // Catalog selected - hide stats container
+      container.classList.add('hidden');
+    }
+  }) as EventListener);
+
+  // Re-render data when logs change (saved from Modal)
+  window.addEventListener('logs-updated', () => {
+    // Only update if currently active
+    const dashboardVisible = !document.getElementById('stats-dashboard-view')!.classList.contains('hidden');
+    const diaryVisible = !document.getElementById('stats-diary-view')!.classList.contains('hidden');
+    const containerVisible = !document.getElementById('stats-panel-container')!.classList.contains('hidden');
+
+    if (containerVisible) {
+      if (dashboardVisible) updateStatsPanel();
+      if (diaryVisible) updateDiaryPanel();
+    }
+  });
+
+  // Calculate stats & render dashboard
+  function updateStatsPanel() {
+    const logs = JSON.parse(localStorage.getItem('bengaliboxd_logs') || '[]');
+    const likes = JSON.parse(localStorage.getItem('bengaliboxd_likes') || '[]');
+    
+    // Total Listened
+    const totalListenedEl = document.getElementById('metric-total-listened')!;
+    totalListenedEl.textContent = `${logs.length}`;
+
+    // Unique Stories
+    const uniqueIds = new Set(logs.map((l: any) => l.storyId));
+    const uniqueStoriesEl = document.getElementById('metric-unique-stories')!;
+    uniqueStoriesEl.textContent = `${uniqueIds.size}`;
+
+    // Liked Stories
+    const likedStoriesEl = document.getElementById('metric-liked-stories')!;
+    likedStoriesEl.textContent = `${likes.length}`;
+
+    // Average Rating
+    const averageRatingEl = document.getElementById('metric-average-rating')!;
+    if (logs.length > 0) {
+      const sum = logs.reduce((acc: number, val: any) => acc + val.rating, 0);
+      averageRatingEl.textContent = (sum / logs.length).toFixed(1);
+    } else {
+      averageRatingEl.textContent = '0.0';
+    }
+
+    // Rating Histogram Calculation
+    const distribution = [0, 0, 0, 0, 0]; // Index 0 matches 1 star, Index 4 matches 5 stars
+    logs.forEach((log: any) => {
+      const rating = parseInt(log.rating);
+      if (rating >= 1 && rating <= 5) {
+        distribution[rating - 1]++;
+      }
+    });
+
+    const maxCount = Math.max(...distribution, 1); // Avoid division by zero
+    for (let i = 1; i <= 5; i++) {
+      const count = distribution[i - 1];
+      const percent = (count / maxCount) * 100;
+      
+      // Update label count
+      const labelEl = document.getElementById(`hist-count-${i}`)!;
+      labelEl.textContent = `${count}`;
+      
+      // Update bar height
+      const barEl = document.getElementById(`hist-bar-${i}`)!;
+      if (count > 0) {
+        barEl.style.height = `${Math.max(percent, 8)}%`; // Guarantee visual visibility
+        barEl.classList.remove('bg-surface-tile-3');
+        barEl.classList.add('bg-primary-on-dark'); // highlight color
+      } else {
+        barEl.style.height = '0%';
+        barEl.classList.remove('bg-primary-on-dark');
+        barEl.classList.add('bg-surface-tile-3');
+      }
+    }
+
+    // Populate Recent Reviews
+    const recentThoughtsList = document.getElementById('stats-recent-thoughts-list')!;
+    const reviewsOnly = logs.filter((log: any) => log.review && log.review.trim() !== '');
+
+    if (reviewsOnly.length === 0) {
+      recentThoughtsList.innerHTML = `<p class="text-caption text-ink-muted-48 italic">Write a review inside any story modal to see it appear here!</p>`;
+      return;
+    }
+
+    // Sort descending by date
+    const sorted = [...reviewsOnly].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    const topRecents = sorted.slice(0, 3); // Take latest 3
+
+    recentThoughtsList.innerHTML = topRecents.map(log => {
+      const story = stories.find(s => s.id === log.storyId);
+      const storyName = story ? story.title : 'Unknown Story';
+      const authorName = story ? story.author : '';
+      
+      const dateFormatted = new Date(log.date).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+
+      const stars = '★'.repeat(log.rating) + '☆'.repeat(5 - log.rating);
+
+      return `
+        <div class="bg-surface-tile-3 border border-hairline/5 p-4 rounded-lg flex flex-col gap-1.5 hover:border-hairline/10 transition-colors">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <span class="text-xs text-primary-on-dark font-semibold tracking-wide block leading-tight">${storyName}</span>
+              <span class="text-[10px] text-ink-muted-48 uppercase font-semibold">${authorName}</span>
+            </div>
+            <div class="text-right">
+              <span class="text-[11px] text-primary block">${stars}</span>
+              <span class="text-[10px] text-ink-muted-48 block">${dateFormatted}</span>
+            </div>
+          </div>
+          <p class="text-caption text-body-muted text-xs leading-relaxed border-t border-hairline/5 pt-2 mt-1">
+            "${escapeHTML(log.review)}"
+          </p>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Render full diary view list
+  function updateDiaryPanel() {
+    const logs = JSON.parse(localStorage.getItem('bengaliboxd_logs') || '[]');
+    const likes = JSON.parse(localStorage.getItem('bengaliboxd_likes') || '[]');
+    const diaryIndicator = document.getElementById('diary-count-indicator')!;
+    diaryIndicator.textContent = `${logs.length} Entr${logs.length === 1 ? 'y' : 'ies'}`;
+
+    const container = document.getElementById('diary-rows-container')!;
+
+    if (logs.length === 0) {
+      container.innerHTML = `
+        <div class="px-6 py-12 text-center text-caption text-ink-muted-48 italic">
+          Your diary is empty. Listen to stories, rate them, and log them to see entries!
+        </div>
+      `;
+      return;
+    }
+
+    // Sort descending by date
+    const sorted = [...logs].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    container.innerHTML = sorted.map(log => {
+      const story = stories.find(s => s.id === log.storyId);
+      const storyName = story ? story.title : 'Unknown Story';
+      const genre = story ? story.genre : '';
+      
+      const dateFormatted = new Date(log.date).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+
+      const stars = '★'.repeat(log.rating) + '☆'.repeat(5 - log.rating);
+      const isLiked = likes.includes(log.storyId);
+
+      return `
+        <div class="grid grid-cols-12 gap-4 px-6 py-4 items-center hover:bg-surface-tile-3/40 transition-colors">
+          <!-- Date -->
+          <div class="col-span-3 md:col-span-2 text-caption text-white font-medium">${dateFormatted}</div>
+          
+          <!-- Story info -->
+          <div class="col-span-6 md:col-span-4 flex flex-col justify-center">
+            <span class="text-caption-strong text-white font-bold leading-tight cursor-pointer hover:text-primary transition-colors inline-block" onclick="window.dispatchEvent(new CustomEvent('open-story-modal', { detail: { storyId: '${log.storyId}' } }))">${storyName}</span>
+            <span class="text-[10px] text-ink-muted-48 uppercase font-bold tracking-wider mt-0.5">${genre}</span>
+          </div>
+
+          <!-- Rating -->
+          <div class="col-span-3 md:col-span-2 text-caption font-semibold text-primary text-center md:text-left">${stars}</div>
+
+          <!-- Like -->
+          <div class="hidden md:block md:col-span-1 text-center">
+            ${isLiked ? '<span class="text-rose-500 text-lg">♥</span>' : '<span class="text-ink-muted-48 text-lg">--</span>'}
+          </div>
+
+          <!-- Review Note -->
+          <div class="hidden md:block md:col-span-3 text-caption text-body-muted text-xs leading-relaxed line-clamp-2" title="${escapeHTML(log.review || '')}">
+            ${log.review ? escapeHTML(log.review) : '<span class="text-ink-muted-48 italic">No notes</span>'}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escapeHTML(str: string) {
+    return str.replace(/[&<>'"]/g, 
+      tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+    );
+  }
+</script>

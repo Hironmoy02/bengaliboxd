@@ -1,0 +1,245 @@
+---
+// index.astro - The Main Entry Page for Bengaliboxd
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import SubNav from '../components/SubNav.astro';
+import StoryCard from '../components/StoryCard.astro';
+import StoryModal from '../components/StoryModal.astro';
+import StatsPanel from '../components/StatsPanel.astro';
+import Footer from '../components/Footer.astro';
+import { stories } from '../data/stories';
+
+// Select Dracula as the initial featured hero story
+const heroStory = stories.find(s => s.id === 'dracula') || stories[0];
+---
+
+<Layout title="Bengaliboxd - Log, Rate & Review Bengali Audio Stories">
+  <!-- Top Navigation chrome -->
+  <Header />
+
+  <!-- Sub Navigation search & filters -->
+  <SubNav />
+
+  <!-- Main Views Wrapper -->
+  <main class="min-h-[70vh] bg-surface-black">
+    <!-- ================= CATALOG VIEW ================= -->
+    <div id="catalog-view" class="block animate-fadeIn">
+      <!-- Edge-to-edge Hero Banner for Featured Story (Apple Product Tile aesthetic) -->
+      <section class="relative bg-surface-tile-3 overflow-hidden border-b border-hairline/10 py-16 md:py-24 select-none">
+        <!-- Background Graphic Elements -->
+        <div class="absolute inset-0 bg-radial-gradient from-rose-950/20 via-transparent to-transparent opacity-60 pointer-events-none"></div>
+        <div class="absolute right-0 bottom-0 top-0 w-full md:w-1/2 opacity-15 pointer-events-none flex items-center justify-center">
+          <!-- Large gothic/audio icon overlay -->
+          <svg class="w-80 h-80 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+          </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 md:px-8 relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-8 space-y-4">
+            <span class="text-caption-strong text-primary-on-dark uppercase tracking-widest font-semibold block">
+              Featured Suspense Story
+            </span>
+            <h1 class="text-hero-display font-display font-bold text-white tracking-tight leading-none">
+              {heroStory.title}
+            </h1>
+            <p class="text-caption text-ink-muted-48 italic">
+              Written by {heroStory.author} &bull; Narrated by {heroStory.narrator}
+            </p>
+            <p class="text-lead text-body-muted font-light leading-relaxed max-w-2xl">
+              {heroStory.synopsis}
+            </p>
+            <div class="pt-4 flex flex-wrap gap-4 items-center">
+              <button 
+                onclick={`window.dispatchEvent(new CustomEvent('open-story-modal', { detail: { storyId: '${heroStory.id}' } }))`}
+                class="bg-primary hover:bg-primary-focus text-white text-body-strong font-semibold px-6 py-3 rounded-pill shadow-lg transition-transform transform active:scale-95 cursor-pointer flex items-center gap-2"
+              >
+                <!-- Play SVG -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 fill-current" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                </svg>
+                Listen & Rate
+              </button>
+              <span class="text-caption text-ink-muted-48">
+                Duration: <strong class="text-white">{heroStory.duration}</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stories Grid Catalog Section -->
+      <section class="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-16">
+        <div class="flex flex-col md:flex-row md:items-baseline justify-between border-b border-hairline/10 pb-4 mb-8">
+          <h2 class="text-display-lg font-display font-semibold text-white tracking-tight uppercase">
+            Browse Audio Stories
+          </h2>
+          <p id="stories-count-label" class="text-caption text-ink-muted-48">
+            Showing all {stories.length} stories
+          </p>
+        </div>
+
+        <!-- No Results state -->
+        <div id="no-results-message" class="hidden text-center py-20 bg-surface-tile-2 border border-hairline/10 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-ink-muted-48 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <h3 class="text-tagline font-semibold text-white">No Stories Found</h3>
+          <p class="text-caption text-ink-muted-48 mt-1">Try adjusting your search query or filter tags.</p>
+        </div>
+
+        <!-- Grid Container -->
+        <div 
+          id="stories-grid"
+          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 md:gap-8"
+        >
+          {stories.map(story => (
+            <StoryCard story={story} />
+          ))}
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= STATS & DIARY PANEL VIEWS ================= -->
+    <StatsPanel />
+  </main>
+
+  <!-- Detail Dialog / Logging Portal -->
+  <StoryModal />
+
+  <!-- Sleek Footing -->
+  <Footer />
+</Layout>
+
+<script>
+  // Tab visibility state management
+  window.addEventListener('tab-change', ((e: CustomEvent) => {
+    const activeTab = e.detail.tab;
+    const catalogView = document.getElementById('catalog-view')!;
+    
+    if (activeTab === 'catalog') {
+      catalogView.classList.remove('hidden');
+    } else {
+      catalogView.classList.add('hidden');
+    }
+  }) as EventListener);
+
+  // Filter & Search states
+  let currentSearchQuery = '';
+  let currentGenreFilter = 'All';
+
+  // Listen for search changes
+  window.addEventListener('search-change', ((e: CustomEvent) => {
+    currentSearchQuery = e.detail.query.toLowerCase().trim();
+    applyFiltersAndSearch();
+  }) as EventListener);
+
+  // Listen for genre filter changes
+  window.addEventListener('filter-change', ((e: CustomEvent) => {
+    currentGenreFilter = e.detail.genre;
+    applyFiltersAndSearch();
+  }) as EventListener);
+
+  // Filters logic
+  function applyFiltersAndSearch() {
+    const cards = document.querySelectorAll('[data-story-card]');
+    const noResults = document.getElementById('no-results-message')!;
+    const countLabel = document.getElementById('stories-count-label')!;
+    
+    let visibleCount = 0;
+
+    cards.forEach(cardEl => {
+      const card = cardEl as HTMLElement;
+      const title = card.getAttribute('data-title') || '';
+      const author = card.getAttribute('data-author') || '';
+      const narrator = card.getAttribute('data-narrator') || '';
+      const genre = card.getAttribute('data-genre') || '';
+
+      const matchesSearch = title.includes(currentSearchQuery) || 
+                            author.includes(currentSearchQuery) || 
+                            narrator.includes(currentSearchQuery);
+                            
+      const matchesGenre = currentGenreFilter === 'All' || genre === currentGenreFilter;
+
+      if (matchesSearch && matchesGenre) {
+        card.classList.remove('hidden');
+        visibleCount++;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+
+    // Toggle No Results card
+    if (visibleCount === 0) {
+      noResults.classList.remove('hidden');
+    } else {
+      noResults.classList.add('hidden');
+    }
+
+    // Update Label count
+    countLabel.textContent = `Showing ${visibleCount} of ${cards.length} stories`;
+  }
+
+  // Load and update user ratings on cards
+  function syncUserRatingsOnCards() {
+    const logs = JSON.parse(localStorage.getItem('bengaliboxd_logs') || '[]');
+    const likes = JSON.parse(localStorage.getItem('bengaliboxd_likes') || '[]');
+
+    // Group logs by storyId to find latest or average
+    const latestRatingByStory: Record<string, number> = {};
+    logs.forEach((log: any) => {
+      // Keep the latest rating
+      latestRatingByStory[log.storyId] = log.rating;
+    });
+
+    const cards = document.querySelectorAll('[data-story-card]');
+    cards.forEach(cardEl => {
+      const storyId = cardEl.getAttribute('data-story-card')!;
+      const container = document.querySelector(`[data-user-rating-container="${storyId}"]`);
+      const starsText = document.querySelector(`[data-user-stars="${storyId}"]`);
+      const heartIndicator = document.querySelector(`[data-user-heart="${storyId}"]`);
+
+      if (container && starsText && heartIndicator) {
+        const rating = latestRatingByStory[storyId];
+        const isLiked = likes.includes(storyId);
+
+        if (rating || isLiked) {
+          container.classList.remove('hidden');
+          container.classList.add('flex');
+          
+          if (rating) {
+            starsText.textContent = `★ ${rating}`;
+            starsText.classList.remove('hidden');
+          } else {
+            starsText.classList.add('hidden');
+          }
+
+          if (isLiked) {
+            heartIndicator.classList.remove('hidden');
+          } else {
+            heartIndicator.classList.add('hidden');
+          }
+        } else {
+          container.classList.remove('flex');
+          container.classList.add('hidden');
+        }
+      }
+    });
+  }
+
+  // Sync on initial load
+  document.addEventListener('DOMContentLoaded', syncUserRatingsOnCards);
+  // Re-sync when logs are updated
+  window.addEventListener('logs-updated', syncUserRatingsOnCards);
+</script>
+
+<style>
+  /* Fade-in Animation utility for tab transitions */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fadeIn {
+    animation: fadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+</style>

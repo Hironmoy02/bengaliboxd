@@ -1,0 +1,111 @@
+---
+// StoryCard.astro - Letterboxd-style story card in 2:3 poster format
+import type { Story } from '../data/stories';
+
+interface Props {
+  story: Story;
+}
+
+const { story } = Astro.props;
+---
+<div 
+  data-story-card={story.id}
+  data-genre={story.genre}
+  data-title={story.title.toLowerCase()}
+  data-author={story.author.toLowerCase()}
+  data-narrator={story.narrator.toLowerCase()}
+  class="story-card group relative aspect-[2/3] w-full rounded-lg border border-hairline/10 bg-gradient-to-br overflow-hidden cursor-pointer select-none transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1 hover:border-primary/50 product-shadow bg-surface-tile-1"
+>
+  <!-- Card Background Decorative Gradient -->
+  <div class={`absolute inset-0 bg-gradient-to-b ${story.coverColor} opacity-70 group-hover:opacity-85 transition-opacity`}></div>
+  
+  <!-- Subtle Abstract Audio wave graphic in background -->
+  <div class="absolute inset-0 flex items-center justify-center opacity-5 group-hover:opacity-10 transition-opacity">
+    <svg class="w-24 h-24 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+    </svg>
+  </div>
+
+  <!-- Content Container (Absolute Layout) -->
+  <div class="absolute inset-0 p-5 flex flex-col justify-between z-10">
+    <!-- Top Meta Tag -->
+    <div class="flex justify-between items-start">
+      <span class="bg-surface-black/60 backdrop-blur-xs text-[10px] uppercase font-bold tracking-widest text-primary-on-dark px-2 py-0.5 rounded-full border border-hairline/5">
+        {story.genre}
+      </span>
+      <span class="text-caption text-body-muted font-display font-medium">
+        {story.duration}
+      </span>
+    </div>
+
+    <!-- Middle Details: Title, Author, Narrator -->
+    <div class="my-auto flex flex-col items-center text-center px-2">
+      <!-- Author -->
+      <span class="text-fine-print text-ink-muted-48 uppercase tracking-widest font-semibold mb-1 group-hover:text-primary-on-dark transition-colors duration-300">
+        {story.author}
+      </span>
+      
+      <!-- Title -->
+      <h3 class="text-tagline font-display font-bold text-white tracking-tight leading-tight group-hover:scale-[1.02] transition-transform duration-300 mb-2">
+        {story.title}
+      </h3>
+      
+      <!-- Narrator -->
+      <span class="text-caption text-body-muted font-medium italic">
+        by {story.narrator.split('&')[0].split(',')[0]}
+      </span>
+    </div>
+
+    <!-- Bottom Row: Dynamic Ratings / User Star log -->
+    <div class="flex items-center justify-between border-t border-hairline/10 pt-3">
+      <!-- Community/Initial Rating -->
+      <div class="flex items-center gap-1">
+        <svg class="w-3.5 h-3.5 text-amber-500 fill-amber-500" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+        </svg>
+        <span class="text-caption font-semibold text-white">
+          {story.initialRating.toFixed(1)}
+        </span>
+      </div>
+
+      <!-- User Rating Log (updated dynamically by client JS) -->
+      <div 
+        data-user-rating-container={story.id} 
+        class="hidden items-center gap-1.5"
+      >
+        <span class="text-[10px] text-primary-on-dark font-semibold tracking-wider uppercase">Your Log</span>
+        <div class="flex items-center gap-0.5">
+          <!-- Star icons injected dynamically or represented as stars -->
+          <span data-user-stars={story.id} class="text-primary-on-dark font-bold text-caption leading-none">★ 0</span>
+          <!-- Heart icon (hidden if not liked) -->
+          <span data-user-heart={story.id} class="hidden text-rose-500 text-caption font-bold ml-1">♥</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hover Action Overlay -->
+  <div class="absolute inset-0 bg-surface-black/80 flex flex-col justify-center items-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
+    <button 
+      class="bg-primary hover:bg-primary-focus text-white font-semibold text-caption px-5 py-2.5 rounded-pill shadow-lg transition-transform transform active:scale-95 btn-action"
+    >
+      Listen & Log
+    </button>
+    <div class="text-[11px] text-body-muted uppercase tracking-widest">
+      Click to open details
+    </div>
+  </div>
+</div>
+
+<script>
+  // Add click handler to cards to emit custom modal open events
+  const cards = document.querySelectorAll('[data-story-card]');
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      const storyId = card.getAttribute('data-story-card');
+      if (storyId) {
+        window.dispatchEvent(new CustomEvent('open-story-modal', { detail: { storyId } }));
+      }
+    });
+  });
+</script>

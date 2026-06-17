@@ -1,0 +1,108 @@
+---
+// Header.astro - Global Navigation Bar matching {component.global-nav} in DESIGN.md
+---
+<header class="bg-surface-black text-on-dark h-[44px] sticky top-0 z-50 flex items-center border-b border-surface-tile-3/50 px-4 md:px-8 justify-between select-none">
+  <!-- Left Side: Title / Logo -->
+  <div class="flex items-center gap-4">
+    <a href="#" class="text-nav-link font-display font-semibold tracking-wider text-white flex items-center gap-2">
+      <!-- Letterboxd inspired symbol (overlapping rings/lens shape) in Action Blue -->
+      <span class="inline-flex gap-0.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block -ml-1"></span>
+      </span>
+      BENGALIBOXD
+    </a>
+  </div>
+
+  <!-- Center/Right Menu links: navigation tabs -->
+  <nav class="hidden md:flex items-center gap-6">
+    <button 
+      data-nav-tab="catalog" 
+      class="nav-tab-btn active text-nav-link text-body-muted hover:text-white cursor-pointer transition-colors py-1 px-2 uppercase text-[11px] tracking-widest font-semibold border-b border-transparent"
+    >
+      Catalog
+    </button>
+    <button 
+      data-nav-tab="stats" 
+      class="nav-tab-btn text-nav-link text-body-muted hover:text-white cursor-pointer transition-colors py-1 px-2 uppercase text-[11px] tracking-widest font-semibold border-b border-transparent"
+    >
+      My Stats
+    </button>
+    <button 
+      data-nav-tab="diary" 
+      class="nav-tab-btn text-nav-link text-body-muted hover:text-white cursor-pointer transition-colors py-1 px-2 uppercase text-[11px] tracking-widest font-semibold border-b border-transparent"
+    >
+      My Diary
+    </button>
+  </nav>
+
+  <!-- Right Actions: User info -->
+  <div class="flex items-center gap-4 text-fine-print text-body-muted font-display">
+    <span class="hidden sm:inline-block">Logged in as <strong class="text-white font-semibold">Bengali Audio Fan</strong></span>
+    
+    <!-- Mobile Hamburger button -->
+    <button id="mobile-menu-btn" class="md:hidden text-white focus:outline-none p-1" aria-label="Toggle menu">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile menu panel -->
+<div id="mobile-menu" class="hidden md:hidden fixed top-[44px] left-0 right-0 bg-surface-black border-b border-surface-tile-3 z-40 flex flex-col p-4 gap-3">
+  <button data-nav-tab="catalog" class="mobile-nav-btn text-left text-[14px] uppercase text-body-muted hover:text-white cursor-pointer font-semibold py-2">Catalog</button>
+  <button data-nav-tab="stats" class="mobile-nav-btn text-left text-[14px] uppercase text-body-muted hover:text-white cursor-pointer font-semibold py-2">My Stats</button>
+  <button data-nav-tab="diary" class="mobile-nav-btn text-left text-[14px] uppercase text-body-muted hover:text-white cursor-pointer font-semibold py-2">My Diary</button>
+</div>
+
+<style>
+  .nav-tab-btn.active {
+    color: #ffffff;
+    border-color: var(--color-primary);
+  }
+</style>
+
+<script>
+  // Mobile menu toggle
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  if (mobileMenuBtn && mobileMenu) {
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+  }
+
+  // Handle Tab Navigation and trigger custom events
+  const tabButtons = document.querySelectorAll('[data-nav-tab]');
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tabName = btn.getAttribute('data-nav-tab');
+      if (!tabName) return;
+
+      // Close mobile menu if open
+      if (mobileMenu) {
+        mobileMenu.classList.add('hidden');
+      }
+
+      // Update UI active state for both mobile and desktop buttons
+      document.querySelectorAll('[data-nav-tab]').forEach(b => {
+        if (b.getAttribute('data-nav-tab') === tabName) {
+          b.classList.add('active');
+          if (b.classList.contains('text-body-muted')) {
+            b.classList.remove('text-body-muted');
+            b.classList.add('text-white');
+          }
+        } else {
+          b.classList.remove('active');
+          b.classList.remove('text-white');
+          b.classList.add('text-body-muted');
+        }
+      });
+
+      // Dispatch event
+      window.dispatchEvent(new CustomEvent('tab-change', { detail: { tab: tabName } }));
+    });
+  });
+</script>

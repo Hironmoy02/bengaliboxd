@@ -1,0 +1,117 @@
+---
+// SubNav.astro - Frosted Sub-Navigation Bar matching {component.sub-nav-frosted} in DESIGN.md
+---
+<div class="sticky top-[44px] z-40 bg-surface-tile-1/80 backdrop-blur-md border-b border-surface-tile-3/50 px-4 md:px-8 py-2 select-none">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <!-- Left Section: Category & Filter Chips -->
+    <div class="flex items-center flex-wrap gap-4">
+      <span class="text-tagline font-display font-semibold text-white tracking-tight mr-2">
+        SUNDAY SUSPENSE
+      </span>
+      
+      <!-- Genre filter chips matching configurator-option-chip from DESIGN.md -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+        <button 
+          data-filter="All" 
+          class="genre-chip px-3 py-1 text-caption font-semibold rounded-pill bg-primary text-white border border-transparent cursor-pointer transition-colors"
+        >
+          All
+        </button>
+        <button 
+          data-filter="Horror" 
+          class="genre-chip px-3 py-1 text-caption font-semibold rounded-pill bg-surface-tile-2 text-body-muted border border-hairline/20 hover:text-white cursor-pointer transition-colors"
+        >
+          Horror
+        </button>
+        <button 
+          data-filter="Mystery" 
+          class="genre-chip px-3 py-1 text-caption font-semibold rounded-pill bg-surface-tile-2 text-body-muted border border-hairline/20 hover:text-white cursor-pointer transition-colors"
+        >
+          Mystery
+        </button>
+        <button 
+          data-filter="Sci-Fi" 
+          class="genre-chip px-3 py-1 text-caption font-semibold rounded-pill bg-surface-tile-2 text-body-muted border border-hairline/20 hover:text-white cursor-pointer transition-colors"
+        >
+          Sci-Fi
+        </button>
+        <button 
+          data-filter="Supernatural" 
+          class="genre-chip px-3 py-1 text-caption font-semibold rounded-pill bg-surface-tile-2 text-body-muted border border-hairline/20 hover:text-white cursor-pointer transition-colors"
+        >
+          Supernatural
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Section: Search & Actions -->
+    <div class="flex items-center gap-3">
+      <!-- Search Input matching {component.search-input} but dark themed -->
+      <div class="relative flex-grow md:flex-grow-0">
+        <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-ink-muted-48">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </span>
+        <input 
+          type="text" 
+          id="story-search"
+          placeholder="Search stories, authors..." 
+          class="w-full md:w-60 bg-surface-tile-2 text-white placeholder-ink-muted-48 text-caption rounded-pill py-1.5 pl-9 pr-4 border border-hairline/10 focus:outline-none focus:border-primary transition-colors h-9"
+        />
+      </div>
+
+      <!-- Quick Log Button matching {component.button-primary} -->
+      <button 
+        id="random-story-btn"
+        class="bg-primary hover:bg-primary-focus text-white text-caption font-semibold px-4 py-1.5 rounded-pill shadow-sm cursor-pointer whitespace-nowrap h-9 inline-flex items-center gap-1.5 active:scale-95"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+        </svg>
+        Surprise Me
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Handle Search Input & Filter custom events
+  const searchInput = document.getElementById('story-search') as HTMLInputElement | null;
+  const genreChips = document.querySelectorAll('.genre-chip');
+  const randomStoryBtn = document.getElementById('random-story-btn');
+
+  // Search input change handler
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      const query = (e.target as HTMLInputElement).value;
+      window.dispatchEvent(new CustomEvent('search-change', { detail: { query } }));
+    });
+  }
+
+  // Genre filter selection handler
+  genreChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const filter = chip.getAttribute('data-filter');
+      if (!filter) return;
+
+      // Update chips visual state
+      genreChips.forEach(c => {
+        c.classList.remove('bg-primary', 'text-white');
+        c.classList.add('bg-surface-tile-2', 'text-body-muted');
+      });
+      chip.classList.remove('bg-surface-tile-2', 'text-body-muted');
+      chip.classList.add('bg-primary', 'text-white');
+
+      // Dispatch event
+      window.dispatchEvent(new CustomEvent('filter-change', { detail: { genre: filter } }));
+    });
+  });
+
+  // Random story chooser
+  if (randomStoryBtn) {
+    randomStoryBtn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('trigger-random-story'));
+    });
+  }
+</script>
